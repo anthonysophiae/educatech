@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning salon Sophiae</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carnet de stand, net et rapide à lire debout, téléphone en main
+   IDEA: la feuille de planning épinglée au stand, avec l'heure qui avance
+   PICTURE: la liste des rendez-vous elle-même, heures en grand, le prochain mis en avant
+   COLOUR and TYPE: blanc, violet Sophiae #5C3A98, accent #6117A7 ; Montserrat
+   LAYOUT: en-tête, onglets jour + filtre intervenant collants, bandeau « prochain », liste */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#17141d);
+  --ink:light-dark(#000000,#f2eff7);
+  --ink2:light-dark(#343435,#d9d4e3);
+  --mute:light-dark(#686867,#a7a1b3);
+  --v:light-dark(#5C3A98,#c6b3ea);
+  --vv:light-dark(#6117A7,#9b6be0);
+  --v10:light-dark(#EFEBF5,#2a2236);
+  --v6:light-dark(#F5F3F9,#1f1a28);
+  --v25:light-dark(#D6CEE5,#3a3049);
+  --card:light-dark(#ffffff,#211c2a);
+  --sh:light-dark(0 2px 12px rgba(0,0,0,.08),0 2px 12px rgba(0,0,0,.4));
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,Arial,Helvetica,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 12px}
+.brand{font-weight:600;color:var(--mute);font-size:14px;margin:0 0 6px}
+h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:700;color:var(--v);text-wrap:balance}
+.sub{margin:8px 0 0;color:var(--ink2);font-size:15px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--v25)}
+.days{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.days button,.chips button{font:inherit;cursor:pointer;border-radius:12px;min-height:44px}
+.days button{border:2px solid var(--v25);background:var(--card);color:var(--ink);font-weight:600;font-size:15px;padding:6px 10px;line-height:1.2}
+.days button small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.days button[aria-pressed=true]{background:var(--vv);border-color:var(--vv);color:#fff}
+.days button[aria-pressed=true] small{color:#ece4fa}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{flex:none;border:2px solid var(--v25);background:transparent;color:var(--v);font-weight:600;font-size:14px;padding:0 14px;min-height:40px;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--v);border-color:var(--v);color:#fff}
+button:focus-visible{outline:3px solid var(--vv);outline-offset:2px}
+.next{margin:16px 0 4px;background:var(--v10);border-left:4px solid var(--v);padding:14px 16px;border-radius:4px}
+.next:empty{display:none}
+.next .lab{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--v)}
+.next .what{font-size:18px;font-weight:700;margin-top:2px}
+.next .when{font-size:15px;color:var(--ink2)}
+ol{list-style:none;margin:8px 0 0;padding:0}
+li.rdv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;padding:16px 0;border-bottom:1px solid var(--v25);align-items:start}
+.t{font-size:28px;font-weight:800;width:max-content;color:var(--v);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;padding-top:2px}
+.one+.one{margin-top:14px;padding-top:14px;border-top:1px dashed var(--v25)}
+.next .what+.when{margin-bottom:6px}
+.acc{font-weight:700;font-size:17px;line-height:1.3;color:var(--ink)}
+.dep{display:inline-block;margin-left:6px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.p{font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--v6);color:var(--ink2);border:1px solid var(--v25)}
+.p.hi{background:var(--v);color:#fff;border-color:var(--v)}
+.p.tbc{border-style:dashed;color:var(--mute);background:transparent}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em}
+li.now{background:var(--v10);margin:0 -12px;padding-inline:12px;border-radius:6px;border-bottom-color:transparent}
+li.now .st{background:var(--vv);color:#fff}
+li.nx .st{background:var(--v25);color:var(--v)}
+li.past{opacity:.45}
+li.past .t{color:var(--mute)}
+.empty{padding:32px 0;color:var(--mute);text-align:center}
+.count{color:var(--mute);font-size:14px;margin:14px 0 0}
+footer{color:var(--mute);font-size:13px;padding:28px 0 40px;line-height:1.5}
+@media(max-width:420px){li.rdv{gap:0 12px}.t{font-size:22px}}
+@media(prefers-reduced-motion:no-preference){li.now{transition:background .3s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="brand">Sophiae · Salon</p>
+    <h1>Planning des rendez-vous</h1>
+    <p class="sub">Mercredi 2 et jeudi 3 décembre</p>
+  </header>
+
+  <div class="bar">
+    <div class="days" id="days" role="group" aria-label="Jour"></div>
+    <div class="chips" id="chips" role="group" aria-label="Intervenant"></div>
+  </div>
+
+  <div class="next" id="next" aria-live="polite"></div>
+  <p class="count" id="count"></p>
+  <ol id="list"></ol>
+
+  <footer>Liste des comptes et intervenants Sophiae uniquement. Le statut « En cours » suppose des créneaux de 30 minutes. « À confirmer » : un intervenant reste à désigner.</footer>
+</div>
+
+<script>
+{
+const DAYS=[
+  {id:'2026-12-02',short:'Mercredi 2',long:'mercredi 2 décembre'},
+  {id:'2026-12-03',short:'Jeudi 3',long:'jeudi 3 décembre'}
+];
+const R=[
+  ['2026-12-02','10:00','Ville de Francheville','69',['Gervais','Anthony','?']],
+  ['2026-12-02','11:00','Nîmes Métropole','30',['Gervais','Thomas']],
+  ['2026-12-02','11:30','Direction de l’Enseignement catholique de la Loire (DDEC)','42',['Vincent','Bruno']],
+  ['2026-12-02','11:30','Conseil départemental des Pyrénées-Atlantiques','64',['Gervais','Thomas']],
+  ['2026-12-02','15:00','Institution Sainte-Marie','59',['Fred','Anthony']],
+  ['2026-12-02','16:00','Provence Formation','13',['Quentin','Bruno']],
+  ['2026-12-02','16:00','Lycée français international de Zurich','Suisse',['Fred','Bruno']],
+  ['2026-12-02','16:30','Education Development Company','Maroc',['Fred','Anthony']],
+  ['2026-12-02','16:30','Ville d’Aix-en-Provence','13',['Gervais','Walter']],
+  ['2026-12-02','17:00','Direction diocésaine de l’Enseignement catholique de l’Isère','38',['Vincent','Bruno']],
+  ['2026-12-02','17:00','Ville de Libourne','33',['Gervais','Anthony']],
+  ['2026-12-02','17:30','ESCR','74',['Vincent','Bruno']],
+  ['2026-12-02','18:00','Centre scolaire Saint-Paul – Lille','59',['Fred','Anthony']],
+  ['2026-12-03','10:00','Ville de Tours','37',['Anne-Sophie','Anthony']],
+  ['2026-12-03','10:00','Conseil régional Grand Est','67',['Gervais','Walter','Baptiste']],
+  ['2026-12-03','10:30','Lycée français international de Zurich','Suisse',['Quentin','Thomas']],
+  ['2026-12-03','10:30','LPO Chevrollier','49',['Anne-Sophie','Bruno']],
+  ['2026-12-03','11:00','Conseil départemental de l’Hérault','34',['Gervais','Walter']],
+  ['2026-12-03','11:30','Ville de Limoges','87',['Gervais','Anthony']],
+  ['2026-12-03','11:30','Châteauroux Métropole','36',['Anne-Sophie','Walter']],
+  ['2026-12-03','12:00','Conseil départemental des Ardennes','08',['Gervais','Walter']],
+  ['2026-12-03','14:00','Université de Lille','59',['Fred','Walter']],
+  ['2026-12-03','14:00','Bordeaux Métropole','33',['Anne-Sophie','Anthony']],
+  ['2026-12-03','14:30','Ville de Gien / Communauté des communes giennoises','45',['Gervais','Anthony']],
+  ['2026-12-03','15:00','IBSM Mode et Marketing','33',['Anne-Sophie','Bruno']]
+].map(([d,t,a,dep,p])=>({d,t,a,dep,p,start:new Date(d+'T'+t+':00')}));
+const SLOT=30*60000;
+const PEOPLE=['Tous','Anthony',...[...new Set(R.flatMap(r=>r.p))].filter(p=>p!=='?'&&p!=='Anthony').sort((a,b)=>a.localeCompare(b,'fr'))];
+
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+let day=DAYS.some(x=>x.id===ymd(new Date()))?ymd(new Date()):(store.get('pl-day')||DAYS[0].id);
+let who=store.get('pl-who')||'Tous';
+if(!PEOPLE.includes(who))who='Tous';
+
+const daysEl=document.getElementById('days'),chipsEl=document.getElementById('chips'),
+      listEl=document.getElementById('list'),nextEl=document.getElementById('next'),countEl=document.getElementById('count');
+
+function status(r,now){
+  const s=r.start.getTime(),n=now.getTime();
+  if(n>=s+SLOT)return 'past';
+  if(n>=s)return 'now';
+  return 'future';
+}
+function rel(ms){
+  const m=Math.round(ms/60000);
+  if(m<60)return 'dans '+m+' min';
+  const h=Math.floor(m/60),r=m%60;
+  return 'dans '+h+' h'+(r?' '+String(r).padStart(2,'0'):'');
+}
+const match=r=>who==='Tous'||r.p.includes(who);
+
+function renderBar(){
+  daysEl.innerHTML=DAYS.map(x=>{
+    const n=R.filter(r=>r.d===x.id&&match(r)).length;
+    return `<button type="button" data-day="${x.id}" aria-pressed="${x.id===day}">${esc(x.short)}<small>${n} rendez-vous</small></button>`;
+  }).join('');
+  chipsEl.innerHTML=PEOPLE.map(p=>`<button type="button" data-who="${esc(p)}" aria-pressed="${p===who}">${esc(p)}</button>`).join('');
+}
+
+function render(){
+  const now=new Date();
+  renderBar();
+  const items=R.filter(r=>r.d===day&&match(r));
+  const groups=[];
+  for(const r of items){const g=groups[groups.length-1];if(g&&g.t===r.t)g.rs.push(r);else groups.push({t:r.t,rs:[r]});}
+  const firstFuture=groups.find(g=>status(g.rs[0],now)==='future');
+  listEl.innerHTML=groups.length?groups.map(g=>{
+    const s=status(g.rs[0],now);
+    const cls=s==='now'?'now':s==='past'?'past':(g===firstFuture?'nx':'');
+    const badge=s==='now'?'<span class="st">En cours</span>':(g===firstFuture?'<span class="st">Prochain</span>':'');
+    const body=g.rs.map(r=>{
+      const ppl=r.p.map(p=>p==='?'?'<span class="p tbc">À confirmer</span>':`<span class="p${p===who?' hi':''}">${esc(p)}</span>`).join('');
+      return `<div class="one"><div class="acc">${esc(r.a)}<span class="dep">(${esc(r.dep)})</span></div><div class="ppl">${ppl}</div></div>`;
+    }).join('');
+    return `<li class="rdv ${cls}"><div class="t">${esc(g.t.replace(':','h'))}</div><div>${badge}${body}</div></li>`;
+  }).join(''):'<li class="empty">Aucun rendez-vous ce jour-là pour '+esc(who)+'.</li>';
+
+  const dl=DAYS.find(x=>x.id===day).long;
+  countEl.textContent=items.length+' rendez-vous le '+dl+(who==='Tous'?'':' avec '+who);
+
+  // Bandeau « prochain » sur l'ensemble du salon, pour le filtre choisi
+  const all=R.filter(match);
+  const at=(r0)=>all.filter(r=>r.d===r0.d&&r.t===r0.t);
+  const lines=rs=>rs.map(r=>`<div class="what">${esc(r.a)}</div><div class="when">${esc(r.p.filter(p=>p!=='?').join(', '))}</div>`).join('');
+  const c0=all.find(r=>status(r,now)==='now');
+  const n0=all.find(r=>status(r,now)==='future');
+  let h='';
+  if(c0){
+    h=`<div class="lab">En cours · ${esc(c0.t.replace(':','h'))}</div>${lines(at(c0))}`;
+    if(n0)h+=`<div class="when" style="margin-top:8px">Ensuite à <b>${esc(n0.t.replace(':','h'))}</b> : ${esc(at(n0).map(r=>r.a).join(' · '))}</div>`;
+  }else if(n0){
+    const same=ymd(now)===n0.d;
+    const when=same?rel(n0.start-now):DAYS.find(x=>x.id===n0.d).long;
+    h=`<div class="lab">Prochain · ${esc(n0.t.replace(':','h'))} · ${esc(when)}</div>${lines(at(n0))}`;
+  }else if(all.length){
+    h='<div class="lab">Salon terminé</div><div class="when">Tous les rendez-vous sont passés.</div>';
+  }
+  nextEl.innerHTML=h;
+}
+
+daysEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.day;store.set('pl-day',day);render();});
+chipsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;who=b.dataset.who;store.set('pl-who',who);render();});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const i=DAYS.findIndex(x=>x.id===day);const j=Math.max(0,Math.min(DAYS.length-1,i+(e.key==='ArrowRight'?1:-1)));if(j!==i){day=DAYS[j].id;render();}}
+});
+render();
+setInterval(render,30000);
+}
+</script>
+</body>
+</html>
